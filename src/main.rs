@@ -57,6 +57,7 @@ fn main() -> Result<(), String> {
         std::env::set_var("RUST_LOG", "debug");
     }
     let _ = env_logger::try_init();
+    sweep::start_signal_trigger().map_err(|error| error.to_string())?;
 
     let icon_data = include_bytes!("../icon.ico");
 

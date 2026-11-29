@@ -6,8 +6,10 @@ use std::{
 
 use image::DynamicImage;
 use log::debug;
+use sweep::{Reinit, release};
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Reinit)]
+#[reinit(swept = usize, sweep = Cache::size, reinitialize = Cache::empty)]
 pub struct Cache {
     pub data: HashMap<PathBuf, CachedImage>,
     pub cache_size: usize,
@@ -20,8 +22,19 @@ pub struct CachedImage {
 }
 
 impl Cache {
+    fn size(self) -> usize {
+        self.cache_size
+    }
+
+    fn empty(cache_size: usize) -> Self {
+        Self {
+            data: HashMap::new(),
+            cache_size,
+        }
+    }
+
     pub fn get(&self, path: &Path) -> Option<DynamicImage> {
-        self.data.get(path).map(|c| c.data.clone())
+        release(|| self.data.get(path).map(|c| c.data.clone()))
     }
 
     pub fn clear(&mut self) {
