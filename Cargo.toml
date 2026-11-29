@@ -188,3 +188,5 @@ codegen-units = 64
 [[bench]]
 name = "my_benchmark"
 harness = false
+
+[workspace]
