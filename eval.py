@@ -76,6 +76,7 @@ def drive(pid: int, parameters: dict[str, Parameter]) -> None:
 
 BENCHMARK = Benchmark(
     crate="oculante",
+    manifest="benchmarks/oculante/Cargo.toml",
     inputs={IMAGES: write_images},
     parameters={"startup_s": 3.0, "keys": 8, "interval_s": 1.5},
     args=args,
