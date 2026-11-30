@@ -26,6 +26,7 @@ use strum_macros::EnumIter;
 
 use crate::appstate::{ImageGeometry, Message, OculanteState};
 use crate::cache::Cache;
+use sweep::release;
 use crate::image_loader::{open_image, rotate_dynimage};
 use crate::settings::DecoderSettings;
 use crate::shortcuts::{lookup, InputEvent, Shortcuts};
@@ -307,7 +308,7 @@ impl Player {
                             modified, watched_mod
                         );
 
-                        self.cache.data.remove(path);
+                        release(|| self.cache.data.remove(path));
                         self.load(path);
                     }
                 }
@@ -587,7 +588,7 @@ pub fn delete_file(state: &mut OculanteState) {
                 .unwrap_or_default()
         ));
         // remove from cache so we don't suceed to load it agaim
-        state.player.cache.data.remove(p);
+        release(|| state.player.cache.data.remove(p));
     }
     clear_image(state);
 }

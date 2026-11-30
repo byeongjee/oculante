@@ -5,6 +5,7 @@ use super::*;
 use crate::appstate::OculanteState;
 use crate::thumbnails::get_disk_cache_path;
 use crate::{settings, utils::*};
+use sweep::release;
 #[cfg(not(any(target_os = "netbsd", target_os = "freebsd")))]
 use notan::egui::*;
 
@@ -142,7 +143,7 @@ pub fn settings_ui(app: &mut App, ctx: &Context, state: &mut OculanteState, _gfx
                                         .add(egui::DragValue::new(&mut state.persistent_settings.max_cache).range(0..=10000))
                                         .changed()
                                         {
-                                            state.player.cache.cache_size = state.persistent_settings.max_cache;
+                                            release(|| state.player.cache.cache_size = state.persistent_settings.max_cache);
                                             state.player.cache.clear();
                                         }
                                     }, ui);
