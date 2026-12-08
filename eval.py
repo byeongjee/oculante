@@ -1,5 +1,6 @@
 import struct
 import subprocess
+import sys
 import time
 import zlib
 from pathlib import Path
@@ -10,8 +11,7 @@ IMAGES = "oculante-images"
 IMAGE_COUNT = 30
 WIDTH = 6000
 HEIGHT = 4000
-RIGHT_KEY_CODE = 124
-Q_KEY_CODE = 12
+MACOS_KEY_CODES: dict[str, int] = {"Right": 124, "q": 12}
 
 
 def chunk(kind: bytes, data: bytes) -> bytes:
@@ -49,7 +49,7 @@ def args(
     return [str(inputs[IMAGES] / "00.png")]
 
 
-def press(pid: int, key_code: int) -> None:
+def press_macos(pid: int, key: str) -> None:
     subprocess.run(
         [
             "osascript",
@@ -58,7 +58,7 @@ def press(pid: int, key_code: int) -> None:
             "-e",
             f"set frontmost of (first process whose unix id is {pid}) to true",
             "-e",
-            f"key code {key_code}",
+            f"key code {MACOS_KEY_CODES[key]}",
             "-e",
             "end tell",
         ],
@@ -66,12 +66,29 @@ def press(pid: int, key_code: int) -> None:
     )
 
 
+def press_linux(pid: int, key: str) -> None:
+    window: str = subprocess.run(
+        ["xdotool", "search", "--onlyvisible", "--pid", str(pid)],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    subprocess.run(["xdotool", "windowfocus", "--sync", window, "key", key], check=True)
+
+
+def press(pid: int, key: str) -> None:
+    if sys.platform == "darwin":
+        press_macos(pid, key)
+    else:
+        press_linux(pid, key)
+
+
 def drive(pid: int, parameters: dict[str, Parameter]) -> None:
     time.sleep(float(parameters["startup_s"]))
     for _ in range(int(parameters["keys"])):
-        press(pid, RIGHT_KEY_CODE)
+        press(pid, "Right")
         time.sleep(float(parameters["interval_s"]))
-    press(pid, Q_KEY_CODE)
+    press(pid, "q")
 
 
 BENCHMARK = Benchmark(
@@ -81,4 +98,5 @@ BENCHMARK = Benchmark(
     parameters={"startup_s": 3.0, "keys": 8, "interval_s": 1.5},
     args=args,
     drive=drive,
+    trigger_at_s=9.0,
 )
